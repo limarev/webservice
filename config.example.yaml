@@ -1,0 +1,37 @@
+http:
+  address: "0.0.0.0:8443"
+  read_header_timeout: 5s # Maximum time to receive request headers; limits slow-header clients.
+  read_timeout: 15s # Maximum time to read the full request, including its body.
+  write_timeout: 30s # Deadline for response writes; also bounds slow handlers that write late.
+  idle_timeout: 60s # Maximum keep-alive wait for the next request on an open connection.
+  shutdown_timeout: 20s # Graceful drain period after SIGTERM before open connections are closed.
+
+oidc:
+  issuer: "https://login.example.internal/realms/example"
+  client_id: "foo-service"
+  client_secret_file: "/etc/foo-service/oidc-client-secret" # Omit for a public client registered with PKCE.
+  redirect_url: "https://foo-service.example.internal:8443/auth/callback"
+  request_timeout: 5s
+  jwks_refresh_interval: 5m
+
+external_service:
+  base_url: "https://api.example.internal"
+  request_timeout: 10s
+
+vault:
+  address: "https://vault.example.internal:8200"
+  token_file: "/etc/foo-service/vault-token"
+  pki_mount: "pki"
+  client_certificate: # Outbound mTLS client identity for external_service.
+    role: "foo-service-client"
+    common_name: "foo-service-client.example.internal"
+    ttl: "24h"
+    renew_before: "2h"
+  server_certificate: # Server identity for all inbound HTTPS routes.
+    role: "foo-service-server"
+    common_name: "foo-service.example.internal"
+    ttl: "24h"
+    renew_before: "2h"
+  request_timeout: 10s
+  token_renew_before: 15m
+  token_ttl: 24h
